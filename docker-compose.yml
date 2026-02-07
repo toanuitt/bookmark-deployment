@@ -8,6 +8,21 @@ services:
       - redis_data:/data
     networks:
       - my-network
+  
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: bookmark_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/pgdata 
+    networks:
+      - my-network
+
 
   bookmark_service:
     image: toanpham123/bookmark_service:dev
@@ -16,8 +31,12 @@ services:
       - "8080:8080"
     env_file:
       - ./bookmark_service/.env
+    volumes:
+      - ./public.pem:/app/public.pem
+      - ./private.pem:/app/private.pem
     depends_on:
       - redis
+      - postgres  
     networks:
       - my-network
 
@@ -49,3 +68,4 @@ networks:
 
 volumes:
   redis_data:
+  postgres_data:
